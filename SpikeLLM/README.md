@@ -9,6 +9,7 @@ conda activate SpikeLLM
 # Run
 ```
 # Conversion
+python generate_act_scale_shift.py
 bash llama2_snn_42.sh SST2 0
 # Alignment
 bash llama2_snn_cal.sh.sh SST2 0 5e-6
