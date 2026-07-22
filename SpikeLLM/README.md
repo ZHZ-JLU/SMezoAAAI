@@ -8,8 +8,10 @@ conda activate SpikeLLM
 
 # Run
 ```
+# Conversion
+bash llama2_snn_42.sh SST2 0
 # Alignment
-bash llama2_cal.sh SST2 0 125 6 0e-7 0e-3 5e-6
+bash llama2_snn_cal.sh.sh SST2 0 5e-6
 # Post-Alignment MeZO
-bash llama2_cal_ft.sh SST2 0 125 6 1e-7 1e-3 5e-6
+bash llama2_snn_cal_ft.sh SST2 0 125 20000 1e-7 5e-6
 ```
