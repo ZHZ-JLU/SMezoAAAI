@@ -269,7 +269,7 @@ def init_out_quantizer(args, model, activation_stat=None, logger=None, minmax_in
             # if args.input_asym:
             #     output_bits = args.output_bits
             # else:
-            #     output_bits = 16    # 对称量化时 softmax 输出不做量化
+            #     output_bits = 16    # 
             module.output_bits = output_bits
             if output_bits >= 16:
                 continue
