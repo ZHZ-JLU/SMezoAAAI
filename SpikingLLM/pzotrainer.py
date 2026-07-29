@@ -762,8 +762,8 @@ class PZOTrainer(Trainer):
             mask = torch.bernoulli(p_tensor)  # 1 with prob p, 0 with prob 1-p
             return mask * a + (1 - mask) * b
         def binary_sample_randint(size, device=None, dtype=None,p=(5-math.sqrt(5)) / 10, a=(1 + math.sqrt(5)) / 2, b=(1 - math.sqrt(5)) / 2):
-            threshold = int(p * 100000000)  # 精度提升到千分之一
-            rand = torch.randint(0, 100000000, size, device=device)  # 更快
+            threshold = int(p * 100000000)  # 
+            rand = torch.randint(0, 100000000, size, device=device)  # 
             mask = rand < threshold
             out = torch.full(size, b, device=device, dtype=dtype)
             out[mask] = a
