@@ -177,7 +177,7 @@ class ActSWL(nn.Module):
 
         :param T:
         :type T: int
-        :param hidden_act: 默认值 "silu"
+        :param hidden_act: "silu"
         :type hidden_act: str
         """
         super(ActSWL, self).__init__()
@@ -213,7 +213,7 @@ def seq_matmul(A, B):
     term2 = torch.matmul(A, S_k)  
     # term3: q @ k^T
     term3 = torch.matmul(A, B)    
-    # 合并计算结果并归一化
+    #
     attn_scores = term1 + term2 - term3
     return attn_scores
    
@@ -425,14 +425,14 @@ class snnSdpaLlamaAttention(nn.Module):
             else:
                 attn_scores = attn_scores + causal_mask
 
-        # 应用 causal mask（上三角部分设为 -inf）
+        # 
         if is_causal:
             causal_mask = torch.triu(
                 torch.ones(Q, K, dtype=torch.bool, device=query_states.device), diagonal=1
             )
             attn_scores = attn_scores.masked_fill(causal_mask, float('-inf'))
 
-        # softmax 计算注意力权重
+        # softmax
         
         BT, Q, K, D = attn_scores.shape
         attn_scores = attn_scores.view(T, bsz, Q, K, D)
@@ -455,12 +455,12 @@ class snnSdpaLlamaAttention(nn.Module):
             attn_weights = attn_weights.view(T, bsz, head, -1 ).transpose(2,3)
             attn_weights = self.softmax_Identity(attn_weights)
             attn_weights = attn_weights.transpose(2, 3).contiguous().view(-1, head, d1, d2)
-        # 应用 dropout
+        # 
         dropout_p=self.attention_dropout if self.training else 0.0
         if dropout_p > 0.0:
             attn_weights = F.dropout(attn_weights, p=dropout_p)
 
-        # 输出
+        # 
         # a = torch.matmul(attn_weights.sum(dim=0), value_states.sum(dim=0))
         TB, head,d1,d2=attn_weights.shape
         attn_weights = attn_weights.view(T, bsz, head, d1, d2)
@@ -478,88 +478,58 @@ class snnSdpaLlamaAttention(nn.Module):
 
 def compute_hadamard_v2(A, B):
     """
-    计算满足 sum(C_m) = (sum(A_i)) ⊙ (sum(B_j)) 的 C_m 矩阵（适用于 A, B 为 (T, bsz, Q, K)）
-    
-    参数:
-        A: torch.Tensor, 形状为 (T, bsz, Q, K)
-        B: torch.Tensor, 形状为 (T, bsz, Q, K)
-    
-    返回:
-        torch.Tensor: 形状为 (T, bsz, Q, K)，包含所有 C_m 矩阵
     """
     T, bsz, Q, K = A.shape
 
-    # 计算所有 A_i ⊙ B_j 外积组合 (T, T, bsz, Q, K)
+    # 
     A_exp = A.unsqueeze(1)  # (T, 1, bsz, Q, K)
     B_exp = B.unsqueeze(0)  # (1, T, bsz, Q, K)
     outer_hadamard = A_exp * B_exp  # (T, T, bsz, Q, K)
 
-    # 对角项：A_m ⊙ B_m
+    # 
     diag_terms = torch.diagonal(outer_hadamard, dim1=0, dim2=1)  # (bsz, Q, K, T)
     diag_terms = diag_terms.permute(3, 0, 1, 2)  # (T, bsz, Q, K)
 
-    # 非对角项的平均 (A_i ⊙ B_m + A_m ⊙ B_i)/2
+    # 
     transposed = outer_hadamard.permute(1, 0, 2, 3, 4)  # (T, T, bsz, Q, K)
     off_diag_terms = (outer_hadamard + transposed) / 2  # (T, T, bsz, Q, K)
 
-    # 构造 mask 以去除对角项
+    # 
     mask = ~torch.eye(T, dtype=torch.bool, device=A.device)  # (T, T)
     off_diag_sum = off_diag_terms[mask].view(T, T-1, bsz, Q, K).sum(dim=1)  # (T, bsz, Q, K)
 
-    # 最终组合
+    # 
     C = diag_terms + off_diag_sum  # (T, bsz, Q, K)
 
-    # 验证
-    # sum_C = C.sum(dim=0)  # (bsz, Q, K)
-    # sum_A = A.sum(dim=0)  # (bsz, Q, K)
-    # sum_B = B.sum(dim=0)  # (bsz, Q, K)
-    # expected = sum_A * sum_B  # (bsz, Q, K)
-    # print(torch.allclose(sum_C, expected, atol=1e-5))
-    # assert torch.allclose(sum_C, expected, atol=1e-5), "验证失败"
 
     return C
 
 
 def compute_hadamard_v3(A, B):
     """
-    计算满足 sum(C_m) = (sum(A_i)) ⊙ (sum(B_j)) 的 C_m 矩阵（适用于 A, B 为 (T, bsz, Q, K)）
-    
-    参数:
-        A: torch.Tensor, 形状为 (T, bsz, Q, K)
-        B: torch.Tensor, 形状为 (T, bsz, Q, K)
-    
-    返回:
-        torch.Tensor: 形状为 (T, bsz, Q, K)，包含所有 C_m 矩阵
     """
     T, bsz, Q, K = A.shape
 
-    # 计算所有 A_i ⊙ B_j 外积组合 (T, T, bsz, Q, K)
+    # 
     A_exp = A.unsqueeze(1)  # (T, 1, bsz, Q, K)
     B_exp = B.unsqueeze(0)  # (1, T, bsz, Q, K)
     outer_hadamard = A_exp.float() * B_exp.float()  # (T, T, bsz, Q, K)
 
-    # 对角项：A_m ⊙ B_m
+    # 
     diag_terms = torch.diagonal(outer_hadamard, dim1=0, dim2=1)  # (bsz, Q, K, T)
     diag_terms = diag_terms.permute(3, 0, 1, 2)  # (T, bsz, Q, K)
 
-    # 非对角项的平均 (A_i ⊙ B_m + A_m ⊙ B_i)/2
+    # 
     transposed = outer_hadamard.permute(1, 0, 2, 3, 4)  # (T, T, bsz, Q, K)
     off_diag_terms = (outer_hadamard + transposed) / 2  # (T, T, bsz, Q, K)
 
-    # 构造 mask 以去除对角项
+    # 
     mask = ~torch.eye(T, dtype=torch.bool, device=A.device)  # (T, T)
     off_diag_sum = off_diag_terms[mask].view(T, T-1, bsz, Q, K).sum(dim=1)  # (T, bsz, Q, K)
 
-    # 最终组合
+    # 
     C = diag_terms + off_diag_sum  # (T, bsz, Q, K)
 
-    # 验证
-    # sum_C = C.sum(dim=0)  # (bsz, Q, K)
-    # sum_A = A.sum(dim=0)  # (bsz, Q, K)
-    # sum_B = B.sum(dim=0)  # (bsz, Q, K)
-    # expected = sum_A * sum_B  # (bsz, Q, K)
-    # print(torch.allclose(sum_C, expected, atol=1e-5))
-    # assert torch.allclose(sum_C, expected, atol=1e-5), "验证失败"
 
     return C.to(A.dtype)
 
@@ -653,7 +623,7 @@ class snnLlamaMLP_SWL(nn.Module):
         r"""
         :param x: (T*B, L, D)
         """
-        # print(f"shape of input: {x.shape}")  # torch.Size([8, 2048, 4096]) 这里对的。T=2, B=4.
+        # print(f"shape of input: {x.shape}")  # torch.Size([8, 2048, 4096]) T=2, B=4.
         T = self.T
         BT, D, L = x.shape
         bsz = BT // T
