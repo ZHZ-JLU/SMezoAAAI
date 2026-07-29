@@ -12,7 +12,6 @@ import copy
 
 def replicate_past_key_values(past_key_values, T):
     """
-    将原有的 past_key_values 沿时间维度复制 T 次，组成新的 [T, B, H, L, D] 结构。
     """
     new_past_kv = []
     for key, value in past_key_values:
@@ -123,7 +122,7 @@ def snn_wrap_to_quant_model(model):
         elif isinstance(module, snnRMSNorm):
             norm = QuantRMSNorm(module)
             for identity_name in ['input_layernorm', 'post_attention_layernorm', 'norm']:
-                module.output_quantizer.ori.scale = module.output_quantizer.scale # 用SNN的scale覆盖ANN的scale
+                module.output_quantizer.ori.scale = module.output_quantizer.scale # 
                 setattr(norm, 'output_quantizer', module.output_quantizer.ori)
                 setattr(norm.output_quantizer, 'initv', module.output_quantizer.initv)
             set_op_by_name(model, name, norm)
@@ -135,7 +134,7 @@ def snn_wrap_to_quant_model(model):
             for identity_name in ['o_proj', 'q_Identity', 'k_Identity', 'v_Identity', 'weight_Identity']:
                 identity_module = getattr(module, identity_name)
                 if hasattr(identity_module, 'input_quantizer'):
-                    identity_module.input_quantizer.ori.scale = identity_module.input_quantizer.scale   # 用SNN的scale覆盖ANN的scale
+                    identity_module.input_quantizer.ori.scale = identity_module.input_quantizer.scale   # 
                     setattr(getattr(attention, identity_name), 'input_quantizer', identity_module.input_quantizer.ori)
                     setattr(getattr(attention, identity_name).input_quantizer, 'initv', identity_module.input_quantizer.initv)
             set_op_by_name(model, name, attention)
