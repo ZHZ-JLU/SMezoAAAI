@@ -63,85 +63,85 @@ net_choices = [
 @dataclass
 class OurArguments(TrainingArguments):
     # dataset and sampling strategy
-    task_name: str = "SST2"  # 根据你的任务，可以替换为实际任务名 (如 CB, Copa, ReCoRD, 等)[SST2,BoolQ，RTE,CB]
+    task_name: str = "SST2"  
 
     # Number of examples
     num_train: int = 1000  # TRAIN=1000
-    num_dev: int = 100  # DEV=100 (对于任务如 Copa，训练集小于1000样本时设置为100)
+    num_dev: int = 100  # DEV=100 
     num_eval: int = 1000  # EVAL=1000
 
     # Number of training sets (set to None if not specified)
-    num_train_sets: int = None  # 默认值 None，根据脚本逻辑，未设置时为 None
+    num_train_sets: int = None  # 
 
     # Model loading
-    model_name: str = ""  # 根据你的脚本 MODEL=facebook/opt-1.3b
+    model_name: str = ""  # 
     load_float16: bool = True  # --load_float16
-    load_bfloat16: bool = False  # 没有提到使用 bfloat16
-    load_int8: bool = False  # 没有提到使用 int8
-    max_length: int = 2048  # OPT 模型常用的最大长度
+    load_bfloat16: bool = False  # 
+    load_int8: bool = False  # 
+    max_length: int = 2048  # 
 
     # Calibration
-    sfc: bool = False  # 默认值 False，脚本未提到需要 SFC 校准
-    icl_sfc: bool = False  # 默认值 False，脚本未提到
+    sfc: bool = False  #
+    icl_sfc: bool = False  # 
 
     # Training
     trainer: str = "zo"#"qzo"  # --trainer qzo
-    only_train_option: bool = True  # 设置为 True，表示只训练输入的选项部分
-    train_as_classification: bool = True  # 根据任务需求，CB, Copa 等任务设置为 False
+    only_train_option: bool = True  # 
+    train_as_classification: bool = True  # 
     
     # MeZO
     zo_eps: float = 1e-3  # --zo_eps 1e-3
 
     # QZO Added: Training arguments
     quant_method: str = ''  # --quant_method omniquant
-    should_save: bool = True  # 默认值为 True，保存模型权重
+    should_save: bool = True  # 
     clip_zo_grad: bool = False  # --clip_zo_grad
-    train_unquantized: bool = False  # 脚本中未提到训练时使用未量化参数
+    train_unquantized: bool = False  # 
     max_steps: int = 20000 # --max_steps 20000
     learning_rate: float = 1e-7  # --learning_rate 1e-5
     # Generation
-    sampling: bool = False  # 脚本中未提到使用采样
-    temperature: float = 1.0  # 默认温度值
-    num_beams: int = 1  # 默认设置为 1
-    top_k: int = None  # 默认情况下未指定
-    top_p: float = 0.95  # 默认 top-p
-    max_new_tokens: int = 50  # 默认最大生成新 token 数量
-    eos_token: str = "\n"  # 默认结束标志为换行符
+    sampling: bool = False  # 
+    temperature: float = 1.0  # 
+    num_beams: int = 1  # 
+    top_k: int = None  #
+    top_p: float = 0.95  # 
+    max_new_tokens: int = 50  # 
+    eos_token: str = "\n"  #
 
     # Saving
-    save_model: bool = False  # 默认值 False，除非需要保存模型
-    no_eval: bool = False  # 不跳过评估
+    save_model: bool = False  # 
+    no_eval: bool = False  # 
     tag: str = "qazo-ft-20000-16-1e-5-1e-3-0"  # tag= qzo-$MODE-$STEPS-$BS-$LR-$EPS-$SEED
-    save_total_limit: int = 1  # 设置保存总限制为 1，避免保存过多检查点
+    save_total_limit: int = 1  # 
 
     # Linear probing
-    linear_probing: bool = False  # 默认值 False
-    lp_early_stopping: bool = False  # 默认值 False
-    head_tuning: bool = False  # 默认值 False
+    linear_probing: bool = False  # 
+    lp_early_stopping: bool = False  #  False
+    head_tuning: bool = False  #  False
 
     # Untie emb/lm_head weights
-    untie_emb: bool = False  # 默认值 False
+    untie_emb: bool = False  #  False
 
     # Display
-    verbose: bool = False  # 是否显示详细输出
+    verbose: bool = False  # 
 
     # Non-diff objective
-    non_diff: bool = False  # 目前只支持 SQuAD 的 F1
+    non_diff: bool = False  #  SQuAD  F1
 
     # Auto saving when interrupted
-    save_on_interrupt: bool = False  # 默认 False，不会在中断时保存
+    save_on_interrupt: bool = False  #  False
 
     # Additional parameters from the script
-    train_set_seed: int = 42  # SEED 设置为 train_set_seed (默认值 0)
-    result_file: str = None  # 如果没有指定，默认为 None
-    logging_steps: int = 125  # 脚本中设置了 --logging_steps 10
-    evaluation_strategy: str = "steps"  # 脚本中设置了 --evaluation_strategy steps
-    save_strategy: str = "steps"  # 脚本中设置了 --save_strategy steps
-    lr_scheduler_type: str = "constant"  # 脚本中设置了 --lr_scheduler_type linear
-    output_dir = "./log/test_use"  # 输出目录
+    train_set_seed: int = 42  # 
+    result_file: str = None  # 
+    logging_steps: int = 125  # 
+    evaluation_strategy: str = "steps"  # 
+    save_strategy: str = "steps"  # 
+    lr_scheduler_type: str = "constant"  # 
+    output_dir = "./log/test_use"  # 
 
     model_path: str = None
-     # 其他参数
+     # 
     model: str = "meta-llama/Llama-2-7B-hf"  # model name or path
     cache_dir: str = "./cache"  # cache dir of dataset
     q_output_dir: str = "../log/"  # direction of logging file
@@ -149,7 +149,7 @@ class OurArguments(TrainingArguments):
     resume: Optional[str] = None  # resume training
     real_quant: bool = False  # real quantization for memory reduction
     
-    # 量化相关
+    # 
     calib_dataset: str = "wikitext2"  # calibration dataset
     nsamples: int = 128  # Number of calibration data samples
     batch_size: int = 1  # batch size for calibration
@@ -174,13 +174,13 @@ class OurArguments(TrainingArguments):
     low_p: float = 1.0
 
     
-    # 评估相关
+    # 
     tasks: str = ""  # evaluation tasks
     eval_ppl: bool = False  # evaluate perplexity
     num_fewshot: int = 0  # number of few-shot examples
     max_memory:  str = "80GiB"
     
-    # 其他
+    # 
     limit: int = -1  # limit number of samples
     multigpu: bool = False  # map model to multiple gpus at eval
     deactive_amp: bool = False  # deactivate AMP when 8<=bits<16
