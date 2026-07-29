@@ -47,7 +47,7 @@ from phase.phase_util import wrap_to_phase_model, init_out_neuron, init_weight_q
 from phase_utils.snn_utils import replicate_past_key_values
 import phase_utils.model_utils as model_utils
 
-#chents_train
+#
 @dataclass
 class OurArguments(TrainingArguments):
     # dataset and sampling strategy
@@ -816,12 +816,12 @@ def main():
         if name.find('.tau') > -1 or name.find('.v0') > -1 or name.find('.theta') > -1 or name.find('quantizer.B') > -1 or name.find('quantizer.h') > -1 or name.find('oriebd.weight') > -1 :
             param.requires_grad = False
         # print(f"{name}: {param.requires_grad}")
-    #chents_add
+    #
     if 'opt' in args.model_path.lower():
         tokenizer.bos_token_id = 0
     if "llama" in args.model_path.lower():
         tokenizer.pad_token_id = 0
-    #chents_train
+    #
     #train_args = parse_args()
     set_seed(args.seed)
     task = get_task(args.task_name)
