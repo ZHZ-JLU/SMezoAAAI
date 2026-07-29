@@ -123,7 +123,7 @@ def get_act_stat(model, dataloader, accumulate_type='max', prefixed_tokens=None,
 
 
 def wrap_to_phase_model(model, T):
-    #! 将LLM转换为基于相位编码的SNN模型
+    #
     '''
     replace nn.Linear and norm layer to correspond quantization counterparts
     '''
