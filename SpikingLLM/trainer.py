@@ -1685,7 +1685,7 @@ class QZOTrainer(Trainer):
                     except Exception:
                         pass
 
-                    # ✅ exllamav2（你现在真实用到的）
+                    # ✅ exllamav2
                     try:
                         from gptqmodel.nn_modules.qlinear.exllamav2 import ExllamaV2QuantLinear
                         QuantLinearTypes.append(ExllamaV2QuantLinear)
@@ -1700,9 +1700,7 @@ class QZOTrainer(Trainer):
 
                     if len(self.fp16_to_optimize['scales']) == 0:
                         raise RuntimeError(
-                            "QZOTrainer: 没有找到 GPTQ quant linear 的 scales。"
-                            "当前后端可能不是 TritonV2/Marlin/ExllamaV2，"
-                            "请打印量化层类名确认。"
+                            "QZOTrainer: scales。"
                         )
         elif args.quant_method == 'aqlm':
             from aqlm.inference import QuantizedLinear
@@ -2461,11 +2459,11 @@ class QAZOTrainer(Trainer):
         return -torch.tensor(np.mean(f1s), dtype=torch.float32)
     
     def zo_step_target(self, model, inputs, target: str):
-        # 为该 target 采样独立种子
+        # 
         seed = np.random.randint(1000000000)
         self.zo_random_seed_dict[target] = seed
 
-        self.zo_random_seed = seed  # 复用你原本函数里用的字段
+        self.zo_random_seed = seed  # 
 
         # f(theta + eps z)
         self.zo_perturb_parameters(random_seed=seed, scaling_factor=1, target=target)
@@ -2478,7 +2476,7 @@ class QAZOTrainer(Trainer):
         g = ((loss1 - loss2) / (2 * self.args.zo_eps)).item()
         self.projected_grad_dict[target] = g
 
-        # reset 回 theta
+        # reset theta
         self.zo_perturb_parameters(random_seed=seed, scaling_factor=1, target=target)
 
         return loss1
@@ -2527,7 +2525,7 @@ class QAZOTrainer(Trainer):
                     except Exception:
                         pass
 
-                    # ✅ exllamav2（你现在真实用到的）
+                    # ✅ exllamav2
                     try:
                         from gptqmodel.nn_modules.qlinear.exllamav2 import ExllamaV2QuantLinear
                         QuantLinearTypes.append(ExllamaV2QuantLinear)
@@ -2542,9 +2540,7 @@ class QAZOTrainer(Trainer):
 
                     if len(self.fp16_to_optimize['scales']) == 0:
                         raise RuntimeError(
-                            "QZOTrainer: 没有找到 GPTQ quant linear 的 scales。"
-                            "当前后端可能不是 TritonV2/Marlin/ExllamaV2，"
-                            "请打印量化层类名确认。"
+                            "QZOTrainer: scales。"
                         )
         elif args.quant_method == 'aqlm':
             from aqlm.inference import QuantizedLinear
@@ -2581,7 +2577,7 @@ class QAZOTrainer(Trainer):
     def zo_update_target(self, target: str, print_d=False):
         args = self.args
 
-        # 取该 target 对应的 seed / projected_grad
+        # 
         seed = self.zo_random_seed_dict[target]
         g = self.projected_grad_dict[target]
 
@@ -2602,7 +2598,7 @@ class QAZOTrainer(Trainer):
             for param in self.fp16_to_optimize['zeros']:
                 z = torch.normal(mean=0, std=1, size=param.data.size(),
                                 device=param.data.device, dtype=param.data.dtype)
-                # zeros 是否要 clamp 取决于你定义；先给一个温和的 clamp，避免极端数值
+                # 
                 param.data = torch.clamp(param.data - lr * (g * z), min=-1e4, max=1e4)
         else:
             raise ValueError(f"Unknown target: {target}")
