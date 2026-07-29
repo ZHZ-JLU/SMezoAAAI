@@ -294,7 +294,7 @@ def calibration(
     slayers[0] = slayers[0].module
     torch.cuda.empty_cache()
     
-    # spike_train_inps = copy_block_dataset_to_spike(args.T, fp_train_inps)   # 代码可执行, 和上面逻辑等价
+    # spike_train_inps = copy_block_dataset_to_spike(args.T, fp_train_inps)   # 
     # spike_val_inps = copy_block_dataset_to_spike(args.T, fp_val_inps)
     
     if args.training_target == 'fp_input':
