@@ -19,31 +19,31 @@ def manual_scaled_dot_product_attention(q, k, v, attn_mask=None, dropout_p=0.0, 
     B, H, Q, D = q.shape
     K = k.size(2)
 
-    # 计算注意力分数
+    # 
     attn_scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(D)  # [B, H, Q, K]
 
-    # 应用 attention mask
+    # 
     if attn_mask is not None:
         if attn_mask.dtype == torch.bool:
             attn_scores = attn_scores.masked_fill(~attn_mask, float('-inf'))
         else:
             attn_scores = attn_scores + attn_mask
 
-    # 应用 causal mask（上三角部分设为 -inf）
+    # 
     if is_causal:
         causal_mask = torch.triu(
             torch.ones(Q, K, dtype=torch.bool, device=q.device), diagonal=1
         )
         attn_scores = attn_scores.masked_fill(causal_mask, float('-inf'))
 
-    # softmax 计算注意力权重
+    # 
     attn_weights = F.softmax(attn_scores, dim=-1)
 
-    # 应用 dropout
+    # 
     if dropout_p > 0.0:
         attn_weights = F.dropout(attn_weights, p=dropout_p)
 
-    # 输出
+    # 
     output = torch.matmul(attn_weights, v)
     return output
 
@@ -190,25 +190,25 @@ class quantSdpaLlamaAttention(nn.Module):
         B, H, Q, D = query_states.shape
         K = key_states.size(2)
         is_causal=causal_mask is None and q_len > 1
-        # 计算注意力分数
+        #
         # attn_scores = torch.matmul(query_states, key_states.transpose(-2, -1)) / math.sqrt(D)  # [B, H, Q, K]
         attn_scores = torch.matmul(query_states, key_states.transpose(-2, -1) / math.sqrt(D))   # [B, H, Q, K]
 
-        # 应用 attention mask
+        # 
         if causal_mask is not None:
             if causal_mask.dtype == torch.bool:
                 attn_scores = attn_scores.masked_fill(~causal_mask, float('-inf'))
             else:
                 attn_scores = attn_scores + causal_mask
 
-        # 应用 causal mask（上三角部分设为 -inf）
+        # 
         if is_causal:
             causal_mask = torch.triu(
                 torch.ones(Q, K, dtype=torch.bool, device=query_states.device), diagonal=1
             )
             attn_scores = attn_scores.masked_fill(causal_mask, float('-inf'))
 
-        # softmax 计算注意力权重
+        # softmax 
         attn_weights = F.softmax(attn_scores, dim=-1)
         # print(attn_weights.shape)
         if self.flag:
@@ -216,12 +216,12 @@ class quantSdpaLlamaAttention(nn.Module):
             attn_weights = attn_weights.view(bsz,self.num_heads,-1 ).transpose(1,2)
             attn_weights = self.softmax_Identity(attn_weights)
             attn_weights = attn_weights.transpose(1, 2).contiguous().view(b, head, d1, d2)
-        # 应用 dropout
+        # 
         dropout_p=self.attention_dropout if self.training else 0.0
         if dropout_p > 0.0:
             attn_weights = F.dropout(attn_weights, p=dropout_p)
 
-        # 输出
+        # 
         attn_output = torch.matmul(attn_weights, value_states)
         
         
