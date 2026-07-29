@@ -59,7 +59,7 @@ net_choices = [
     "mixtral-8x7b"
 ]
 
-#chents_train
+#
 @dataclass
 class OurArguments(TrainingArguments):
     # dataset and sampling strategy
@@ -775,12 +775,12 @@ def main():
         if name.find('smooth') > -1 or name.find('bound_factor') > -1 or name.find('mask') > -1:
             param.requires_grad = False
         # print(f"{name}: {param.requires_grad}")
-    #chents_add
+    #
     if 'opt' in args.model.lower():
         lm.tokenizer.bos_token_id = 0
     if "llama" in args.model.lower():
         lm.tokenizer.pad_token_id = 0
-    #chents_train
+    #
     #train_args = parse_args()
     set_seed(args.seed)
     task = get_task(args.task_name)
