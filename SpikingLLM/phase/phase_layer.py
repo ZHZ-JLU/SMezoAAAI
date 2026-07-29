@@ -394,7 +394,7 @@ class phaseSnnSdpaLlamaAttention(nn.Module):
             else:
                 attn_scores = attn_scores + causal_mask
 
-        # 应用 causal mask（上三角部分设为 -inf）
+        # 
         # assert not is_causal
         if is_causal:
             assert Q==K
@@ -405,7 +405,7 @@ class phaseSnnSdpaLlamaAttention(nn.Module):
 
         attn_scores = torch.max(attn_scores, torch.tensor(torch.finfo(attn_scores.dtype).min))
 
-        # softmax 计算注意力权重
+        # softmax
         
         BT, Q, K, D = attn_scores.shape
         attn_scores = attn_scores.view(T, bsz, Q, K, D)
@@ -428,12 +428,12 @@ class phaseSnnSdpaLlamaAttention(nn.Module):
             attn_weights = attn_weights.view(T, bsz, head, -1 ).transpose(2,3)
             attn_weights = self.softmax_Identity(attn_weights)
             attn_weights = attn_weights.transpose(2, 3).contiguous().view(-1, head, d1, d2)
-        # 应用 dropout
+        # dropout
         dropout_p=self.attention_dropout if self.training else 0.0
         if dropout_p > 0.0:
             attn_weights = F.dropout(attn_weights, p=dropout_p)
 
-        # 输出
+        # 
         # a = torch.matmul(attn_weights.sum(dim=0), value_states.sum(dim=0))
         TB, head,d1,d2=attn_weights.shape
         attn_weights = attn_weights.view(T, bsz, head, d1, d2)
