@@ -96,7 +96,7 @@ class LMHTNeuron(nn.Module):
         self.qmax = ori.qmax
         self.initv = nn.Parameter(torch.tensor(initv))
         
-        self.ori = ori  # lzg添加，SNN转ANN时需要用到的原始参数
+        self.ori = ori  # 
 
     def forward(self, x: torch.Tensor):
         """
@@ -105,11 +105,11 @@ class LMHTNeuron(nn.Module):
         scale = clamp_ste(self.scale, 5e-4, 1e4)
         if self.asym or not self.disable_zero_point_in_sym:
             round_zero_point = clamp_ste(round_ste(self.zero_point), self.qmin, self.qmax) if self.zero_point is not None else None
-        if self.asym:   # lzg添加,不修改原有逻辑的基础上,添加判断分支
+        if self.asym:   # 
             T, bs, n, dim1 = x.shape
             x_reshaped = x.reshape( T, bs, n, -1, self.group_size)
-            self.v = torch.ones_like(x_reshaped[ 0, ...]) * scale * self.initv  # 7月12日版本
-            #! 下面两行是swl改动的后续版本
+            self.v = torch.ones_like(x_reshaped[ 0, ...]) * scale * self.initv  #
+            #
             # self.v = torch.ones_like(x_reshaped[ 0, ...]) * scale * 0.5
             # self.v = self.v + torch.ones_like(x_reshaped[ 0, ...]) * self.initv
             I_z = round_zero_point / self.T
@@ -145,8 +145,8 @@ class LMHTNeuron(nn.Module):
         else:
             T, bs, n, dim1 = x.shape
             x_reshaped = x.reshape(T, bs, n, -1, self.group_size)
-            self.v = torch.ones_like(x_reshaped[ 0, ...]).mul(scale)*self.initv  # 7月12日版本
-            #! 下面两行是swl改动的后续版本
+            self.v = torch.ones_like(x_reshaped[ 0, ...]).mul(scale)*self.initv  #
+            #
             # self.v = torch.ones_like(x_reshaped[ 0, ...]) * scale * 0.5
             # self.v = self.v + torch.ones_like(x_reshaped[ 0, ...]) *  self.initv
             I_z = (self.L * T + 1) * scale / 2
@@ -164,7 +164,7 @@ class LMHTNeuron(nn.Module):
                 self.v = self.v.add(x_tmp.add(I_z / self.T))
                 # output = self.act(self.v, scale, self.L)
                 output = floor_ste(self.v / scale)
-                output = output.clamp(0, self.L)    # 注意这行，如果用下面的clamp_ste会导致训练loss差两个数量级这么恐怖！！！
+                output = output.clamp(0, self.L)    #
                 # output = clamp_ste(output, 0, self.L)
                 output = output * scale
                 
